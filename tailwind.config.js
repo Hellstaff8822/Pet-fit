@@ -10,9 +10,9 @@ module.exports = {
         surfaceSecondary: "#F2EFE6",
         border: "#E3E0D7",
 
-        primary: "#5F7657",
-        primaryDark: "#40523B",
-        primarySoft: "#DDE7D7",
+        primary: "#557D50",
+        primaryDark: "#42663E",
+        primarySoft: "#E7F0E2",
 
         accent: "#E7A35F",
         accentYellow: "#E8C66B",

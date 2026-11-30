@@ -1,7 +1,9 @@
+
 import { useRouter } from "expo-router";
-import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { PetImagePlaceholder } from "../components/PetImagePlaceholder";
+
+import { petImages } from "../data/pet-images";
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -17,23 +19,37 @@ export default function HomeScreen() {
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
         <View className="flex-1 px-6 pb-8 pt-6">
+          {/* Logo */}
           <View className="mb-8">
-            <Text className="text-4xl font-bold text-primaryDark">Petfit.</Text>
+            <Text className="text-4xl font-bold text-primaryDark">
+              Petfit.
+            </Text>
           </View>
 
-          <PetImagePlaceholder height={270} label="Фото улюбленця незабаром" />
+          {/* Hero image */}
+          <Image
+            source={petImages.main}
+            resizeMode="cover"
+            className="h-[270px] w-full rounded-[28px]"
+          />
 
-          <View className="mt-8">
-            <Text className="text-[40px] leading-[46px] font-display text-text">
+          {/* Intro */}
+          <View className="mt-6">
+            <Text className="text-[36px] leading-[42px] font-display text-text">
               Різні стилі життя.{"\n"}Ідеальні компаньйони.
             </Text>
 
-            <Text className="mt-4 font-body text-base leading-6 text-textSecondary">
-              Знайди улюбленця, який пасуватиме твоєму способу життя, житлу та щоденному ритму.
+            <Text className="mt-3 font-body text-base leading-6 text-textSecondary">
+              Знайди улюбленця, який пасуватиме твоєму способу життя, житлу та
+              щоденному ритму.
             </Text>
           </View>
 
-          <View className="mt-auto pt-8">
+          {/* Flexible space */}
+          <View className="flex-1" />
+
+          {/* Actions */}
+          <View className="pt-8">
             <Pressable
               accessibilityRole="button"
               onPress={() => router.push("/quiz")}
