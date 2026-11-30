@@ -1,13 +1,22 @@
 import { useMemo } from "react";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import {
+  ImageSourcePropType,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 
 import { animals } from "@/data/animals";
 import { mapQuizAnswers } from "@/application/mappers/map-quiz-answers";
 import { mapCompatibilityExplanations } from "@/application/mappers/map-compatibility-explanations";
 import { matchPets } from "@/domain/matching/match-pets";
 import { useQuizSession } from "@/features/quiz/context/quiz-session-context";
+
+import { PetCard } from "@/components/PetCard";
+import { petImages } from "@/data/pet-images";
 
 const speciesNames: Record<string, string> = {
   cat: "Кіт",
@@ -23,6 +32,16 @@ const statusLabels = {
   conditional: "Потребує уваги",
   excluded: "Не рекомендується",
 };
+
+const petImagesBySpecies = {
+  cat: petImages.cat,
+  dog: petImages.dog,
+  rabbit: petImages.rabbit,
+  hamster: petImages.hamster,
+  freshwater_fish: petImages.fish,
+  budgerigar: petImages.parrot,
+} satisfies Record<(typeof animals)[number]["species"], ImageSourcePropType>;
+
 export default function QuizResultsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -110,34 +129,20 @@ export default function QuizResultsScreen() {
 
         {mainRecommendation && (
           <>
-            <View className="rounded-3xl border border-border bg-surface p-6">
-              <View className="mb-4 self-start rounded-full bg-[#E6EEE5] px-3 py-1">
-                <Text className="font-bodySemibold text-xs text-primaryDark">
-                  {statusLabels[mainRecommendation.status]}
-                </Text>
-              </View>
-
-              <Text className="font-display text-3xl text-text">
-                {speciesNames[mainRecommendation.pet.species]}
-              </Text>
-
-              <Text className="mt-2 font-body text-sm text-textSecondary">
-                {mainRecommendation.status === "recommended"
+            <PetCard
+              title={speciesNames[mainRecommendation.pet.species]}
+              subtitle={
+                mainRecommendation.status === "recommended"
                   ? "Цей улюбленець добре відповідає твоїм відповідям."
-                  : "Є кілька моментів, які варто врахувати перед вибором."}
-              </Text>
+                  : "Є кілька моментів, які варто врахувати перед вибором."
+              }
+              imageSource={petImagesBySpecies[mainRecommendation.pet.species]}
+              compatibility={mainRecommendation.score ?? undefined}
+              statusLabel={statusLabels[mainRecommendation.status]}
+              variant="featured"
+            />
 
-              <View className="my-6 rounded-2xl bg-cream p-4">
-                <Text className="font-bodyMedium text-sm text-textSecondary">
-                  Сумісність
-                </Text>
-                <Text className="mt-1 font-display text-4xl text-primaryDark">
-                  {mainRecommendation.score === null
-                    ? "—"
-                    : `${mainRecommendation.score}%`}
-                </Text>
-              </View>
-
+            <View className="mt-4 rounded-3xl border border-border bg-surface p-6">
               <Text className="mb-4 font-bodySemibold text-lg text-text">
                 Чому цей улюбленець?
               </Text>
@@ -152,6 +157,7 @@ export default function QuizResultsScreen() {
                       <Text className="font-bodySemibold text-sm text-text">
                         {explanation.label}
                       </Text>
+
                       <Text className="font-bodyMedium text-xs text-primary">
                         {explanation.status === "full"
                           ? "Підходить"
@@ -173,41 +179,16 @@ export default function QuizResultsScreen() {
           </>
         )}
 
-        {alternativeRecommendations.length > 0 && (
-          <View className="mt-8">
-            <Text className="mb-2 font-display text-2xl text-text">
-              Інші варіанти
-            </Text>
-
-            <Text className="mb-5 font-body text-sm text-textSecondary">
-              Ці тварини також можуть тобі підійти.
-            </Text>
-
-            {alternativeRecommendations.map((recommendation) => (
-              <View
-                key={recommendation.pet.id}
-                className="mb-3 rounded-2xl border border-border bg-surface p-5"
-              >
-                <View className="flex-row items-center justify-between">
-                  <Text className="flex-1 font-bodySemibold text-base text-text">
-                    {speciesNames[recommendation.pet.species]}
-                  </Text>
-
-                  <Text className="font-bodySemibold text-sm text-primary">
-                    {recommendation.score === null
-                      ? "—"
-                      : `${recommendation.score}%`}
-                  </Text>
-                </View>
-
-                <Text className="mt-2 font-body text-sm text-textSecondary">
-                  {statusLabels[recommendation.status]}
-                </Text>
-              </View>
-            ))}
+        {alternativeRecommendations.map((recommendation) => (
+          <View key={recommendation.pet.id} className="mb-4">
+            <PetCard
+              title={speciesNames[recommendation.pet.species]}
+              subtitle={statusLabels[recommendation.status]}
+              imageSource={petImagesBySpecies[recommendation.pet.species]}
+              compatibility={recommendation.score ?? undefined}
+            />
           </View>
-        )}
-
+        ))}
         <View className="mt-8">
           <Pressable
             accessibilityRole="button"

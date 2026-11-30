@@ -13,6 +13,12 @@ const createRecommendation = (
   pet: { id } as PetProfile,
   status,
   score,
+  criteria: {
+    careTime: "full",
+    budget: "full",
+    interaction: "full",
+    activity: "full",
+  },
 });
 
 describe("rankRecommendations", () => {
