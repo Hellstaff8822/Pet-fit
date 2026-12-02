@@ -1,80 +1,121 @@
-
 import { useRouter } from "expo-router";
-import { Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ArrowRight, PawPrint } from "lucide-react-native";
 
-import { petImages } from "../data/pet-images";
+import { theme } from "../constants/theme";
+import { BenefitsRow } from "../components/home/BenefitsRow";
+import { HomeHero } from "../components/home/HomeHero";
+import { OrganicBlob } from "../components/home/HomeDecorations";
 
 export default function HomeScreen() {
-  const insets = useSafeAreaInsets();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
 
   return (
-    <View
-      className="flex-1 bg-cream"
-      style={{
-        paddingTop: insets.top,
-        paddingBottom: insets.bottom,
-      }}
-    >
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-        <View className="flex-1 px-6 pb-8 pt-6">
+    <View className="flex-1" style={{ backgroundColor: theme.colors.cream }}>
+      <View pointerEvents="none" className="absolute inset-0 overflow-hidden">
+        <OrganicBlob
+          size={theme.layout.bottomBlobLeftSize}
+          color={theme.colors.bottomSage}
+          style={{ position: "absolute", left: theme.layout.bottomBlobLeftOffset, bottom: theme.layout.bottomBlobLeftBottom, transform: [{ rotate: "-16deg" }] }}
+        />
+        <OrganicBlob
+          size={theme.layout.bottomBlobRightSize}
+          color={theme.colors.sand}
+          style={{ position: "absolute", right: theme.layout.bottomBlobRightOffset, bottom: theme.layout.bottomBlobRightBottom, transform: [{ rotate: "18deg" }] }}
+        />
+      </View>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          paddingTop: insets.top + theme.layout.safeAreaTopGap,
+          paddingBottom: insets.bottom + theme.layout.screenBottomPadding,
+        }}
+      >
+        <View style={{ paddingHorizontal: theme.layout.screenPadding }}>
           {/* Logo */}
-          <View className="mb-8">
-            <Text className="text-4xl font-bold text-primaryDark">
-              Petfit.
-            </Text>
-          </View>
-
-          {/* Hero image */}
-          <Image
-            source={petImages.main}
-            resizeMode="cover"
-            className="h-[270px] w-full rounded-[28px]"
-          />
-
-          {/* Intro */}
-          <View className="mt-6">
-            <Text className="text-[36px] leading-[42px] font-display text-text">
-              Різні стилі життя.{"\n"}Ідеальні компаньйони.
-            </Text>
-
-            <Text className="mt-3 font-body text-base leading-6 text-textSecondary">
-              Знайди улюбленця, який пасуватиме твоєму способу життя, житлу та
-              щоденному ритму.
-            </Text>
-          </View>
-
-          {/* Flexible space */}
-          <View className="flex-1" />
-
-          {/* Actions */}
-          <View className="pt-8">
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push("/quiz")}
-              className="h-14 items-center justify-center rounded-2xl bg-primary"
+          <View className="flex-row items-center" style={{ height: theme.layout.logoHeight }}>
+            <Text
+              style={{
+                color: theme.colors.primaryDark,
+                fontFamily: "Lora_600SemiBold",
+                fontSize: theme.type.logo,
+                lineHeight: theme.layout.logoLineHeight,
+              }}
             >
-              <Text className="font-bodySemibold text-base text-white">
-                Підібрати улюбленця →
-              </Text>
-            </Pressable>
+              PetFit
+            </Text>
 
-            <Pressable
-              accessibilityRole="button"
-              onPress={() =>
-                Alert.alert(
-                  "Незабаром",
-                  "Профілі домашніх улюбленців з’являться в майбутніх оновленнях.",
-                )
-              }
-              className="mt-3 h-12 items-center justify-center"
-            >
-              <Text className="font-semibold text-primaryDark">
-                У мене вже є улюбленець →
-              </Text>
-            </Pressable>
+            <PawPrint
+              size={theme.layout.logoPawSize}
+              color={theme.colors.paw}
+              fill={theme.colors.paw}
+              style={{ marginLeft: theme.layout.logoPawGap, transform: [{ rotate: "12deg" }] }}
+            />
           </View>
+
+          {/* Hero section */}
+          <HomeHero />
+
+          {/* Main CTA */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Пройти вікторину"
+            onPress={() => router.push("/quiz")}
+            style={{
+              height: theme.layout.buttonHeight,
+              backgroundColor: theme.colors.primaryDark,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: theme.layout.buttonHeight / 2,
+            }}
+          >
+            <Text style={{ color: theme.colors.white, fontFamily: "Inter_600SemiBold", fontSize: theme.type.button }}>
+              Пройти вікторину
+            </Text>
+
+            <ArrowRight
+              size={theme.layout.buttonArrowSize}
+              color={theme.colors.white}
+              style={{ marginLeft: theme.layout.buttonArrowGap }}
+            />
+          </Pressable>
+
+          {/* Secondary CTA */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="У мене вже є улюбленець"
+            onPress={() =>
+              Alert.alert(
+                "Незабаром",
+                "Можливість додати свого улюбленця з'явиться в майбутніх оновленнях.",
+              )
+            }
+            style={{
+              height: theme.layout.buttonHeight,
+              marginTop: theme.layout.buttonGap,
+              borderWidth: theme.layout.buttonBorderWidth,
+              borderColor: theme.colors.primaryDark,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: theme.layout.buttonHeight / 2,
+            }}
+          >
+            <PawPrint
+              size={theme.layout.secondaryPawSize}
+              color={theme.colors.primaryDark}
+              style={{ marginRight: theme.layout.secondaryPawGap }}
+            />
+
+            <Text style={{ color: theme.colors.primaryDark, fontFamily: "Inter_600SemiBold", fontSize: theme.type.buttonSecondary }}>
+              У мене вже є улюбленець
+            </Text>
+          </Pressable>
+
+          <BenefitsRow />
         </View>
       </ScrollView>
     </View>
