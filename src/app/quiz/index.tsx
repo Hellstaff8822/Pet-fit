@@ -286,48 +286,19 @@ const Quiz = () => {
               ))}
             </View>
 
-            <View className="mb-5">
-              <View className="relative mb-3 h-[58px] justify-center">
+            <View className="mb-6">
+              <View className="mb-3 flex-row items-center gap-2">
                 <View
-                  className="self-start rounded-full px-4 py-2"
-                  style={{ backgroundColor: colors.peachSoft }}
-                >
-                  <Text
-                    className="font-bodySemibold text-[12px] uppercase tracking-[1px]"
-                    style={{ color: colors.primaryDark }}
-                  >
-                    {questionCategory[currentQuestion.id] ?? "Твої вподобання"}
-                  </Text>
-                </View>
+                  className="h-[3px] w-6 rounded-full"
+                  style={{ backgroundColor: colors.primary }}
+                />
 
-                <View
-                  pointerEvents="none"
-                  className="absolute right-[-2px] top-[-15px] items-center justify-center"
-                  style={{
-                    width: 88,
-                    height: 78,
-                  }}
-                  accessibilityElementsHidden
-                  importantForAccessibility="no-hide-descendants"
+                <Text
+                  className="font-bodySemibold text-[11px] uppercase tracking-[1.5px]"
+                  style={{ color: colors.primaryDark }}
                 >
-                  <View className="absolute inset-0">
-                    <OrganicShape
-                      width={88}
-                      height={78}
-                      fill={colors.sage}
-                      variant="quiz"
-                    />
-                  </View>
-
-                  <PawPrint
-                    size={36}
-                    color={colors.primary}
-                    fill={colors.primary}
-                    style={{
-                      transform: [{ rotate: "-8deg" }],
-                    }}
-                  />
-                </View>
+                  {questionCategory[currentQuestion.id] ?? "Твої вподобання"}
+                </Text>
               </View>
 
               <Text
@@ -358,33 +329,40 @@ const Quiz = () => {
                     : savedAnswer?.type === "option" &&
                       savedAnswer.value === option.value;
 
+                const iconBackgrounds = [
+                  colors.peachSoft,
+                  colors.sageAlt,
+                  colors.sand,
+                  colors.sageSoft,
+                ];
+
                 return (
                   <Pressable
                     key={option.value}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: isSelected }}
                     onPress={() => handleOptionPress(option.value)}
-                    className="flex-row items-center rounded-[22px] border px-4"
+                    className="flex-row items-center rounded-[18px] border px-4"
                     style={{
-                      minHeight: isHousingQuestion ? 100 : 76,
+                      minHeight: isHousingQuestion ? 94 : 72,
                       paddingVertical: 12,
                       backgroundColor: isSelected
                         ? colors.sageSoft
                         : colors.surface,
-                      borderColor: isSelected ? colors.primary : colors.border,
-                      borderWidth: isSelected ? 1.7 : 1,
+                      borderColor: isSelected
+                        ? colors.primaryDark
+                        : colors.border,
+                      borderWidth: isSelected ? 1.5 : 1,
                     }}
                   >
                     <View
-                      className="items-center justify-center rounded-full"
+                      className="items-center justify-center rounded-[14px]"
                       style={{
-                        width: isHousingQuestion ? 58 : 52,
-                        height: isHousingQuestion ? 58 : 52,
+                        width: 46,
+                        height: 46,
                         backgroundColor: isSelected
                           ? colors.sage
-                          : index % 2 === 0
-                            ? colors.peachSoft
-                            : colors.sageAlt,
+                          : iconBackgrounds[index % iconBackgrounds.length],
                       }}
                     >
                       <OptionIllustration
@@ -392,13 +370,13 @@ const Quiz = () => {
                           currentQuestion.id,
                           option.value,
                         )}
-                        size={isHousingQuestion ? 40 : 30}
+                        size={29}
                       />
                     </View>
 
                     <View className="ml-3 flex-1 justify-center py-1">
                       <Text
-                        className="font-bodySemibold text-[15px] leading-[21px]"
+                        className="font-bodySemibold text-[14px] leading-[20px]"
                         style={{ color: colors.ink }}
                       >
                         {option.label}
@@ -417,7 +395,7 @@ const Quiz = () => {
                     </View>
 
                     <View
-                      className="ml-2 h-7 w-7 items-center justify-center rounded-full border"
+                      className="ml-3 h-[22px] w-[22px] items-center justify-center rounded-full border"
                       style={{
                         backgroundColor: isSelected
                           ? colors.primaryDark
@@ -428,7 +406,7 @@ const Quiz = () => {
                       }}
                     >
                       {isSelected && (
-                        <Check size={16} color={colors.white} strokeWidth={3} />
+                        <Check size={13} color={colors.white} strokeWidth={3} />
                       )}
                     </View>
                   </Pressable>

@@ -42,7 +42,7 @@ export function OrganicShape({
     <Svg
       width={width}
       height={height}
-      viewBox={variant === "quiz" ? "0 0 160 145" : "0 0 400 500"}
+      viewBox={variant === "quiz" ? "0 0 160 145" : "0 0 400 382"}
       preserveAspectRatio="xMidYMid meet"
     >
       <Path
