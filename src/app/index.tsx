@@ -18,12 +18,22 @@ export default function HomeScreen() {
         <OrganicBlob
           size={theme.layout.bottomBlobLeftSize}
           color={theme.colors.bottomSage}
-          style={{ position: "absolute", left: theme.layout.bottomBlobLeftOffset, bottom: theme.layout.bottomBlobLeftBottom, transform: [{ rotate: "-16deg" }] }}
+          style={{
+            position: "absolute",
+            left: theme.layout.bottomBlobLeftOffset,
+            bottom: theme.layout.bottomBlobLeftBottom,
+            transform: [{ rotate: "-16deg" }],
+          }}
         />
         <OrganicBlob
           size={theme.layout.bottomBlobRightSize}
           color={theme.colors.sand}
-          style={{ position: "absolute", right: theme.layout.bottomBlobRightOffset, bottom: theme.layout.bottomBlobRightBottom, transform: [{ rotate: "18deg" }] }}
+          style={{
+            position: "absolute",
+            right: theme.layout.bottomBlobRightOffset,
+            bottom: theme.layout.bottomBlobRightBottom,
+            transform: [{ rotate: "18deg" }],
+          }}
         />
       </View>
       <ScrollView
@@ -34,8 +44,10 @@ export default function HomeScreen() {
         }}
       >
         <View style={{ paddingHorizontal: theme.layout.screenPadding }}>
-          {/* Logo */}
-          <View className="flex-row items-center" style={{ height: theme.layout.logoHeight }}>
+          <View
+            className="flex-row items-center"
+            style={{ height: theme.layout.logoHeight }}
+          >
             <Text
               style={{
                 color: theme.colors.primaryDark,
@@ -46,19 +58,22 @@ export default function HomeScreen() {
             >
               PetFit
             </Text>
-
             <PawPrint
               size={theme.layout.logoPawSize}
               color={theme.colors.paw}
               fill={theme.colors.paw}
-              style={{ marginLeft: theme.layout.logoPawGap, transform: [{ rotate: "12deg" }] }}
+              style={{
+                marginLeft: theme.layout.logoPawGap,
+                transform: [
+                  { translateY: theme.layout.logoPawTopOffset },
+                  { rotate: theme.layout.logoPawRotation },
+                ],
+              }}
             />
           </View>
 
-          {/* Hero section */}
           <HomeHero />
 
-          {/* Main CTA */}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Пройти вікторину"
@@ -72,7 +87,13 @@ export default function HomeScreen() {
               borderRadius: theme.layout.buttonHeight / 2,
             }}
           >
-            <Text style={{ color: theme.colors.white, fontFamily: "Inter_600SemiBold", fontSize: theme.type.button }}>
+            <Text
+              style={{
+                color: theme.colors.white,
+                fontFamily: "Inter_600SemiBold",
+                fontSize: theme.type.button,
+              }}
+            >
               Пройти вікторину
             </Text>
 
@@ -83,7 +104,6 @@ export default function HomeScreen() {
             />
           </Pressable>
 
-          {/* Secondary CTA */}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="У мене вже є улюбленець"
@@ -110,7 +130,13 @@ export default function HomeScreen() {
               style={{ marginRight: theme.layout.secondaryPawGap }}
             />
 
-            <Text style={{ color: theme.colors.primaryDark, fontFamily: "Inter_600SemiBold", fontSize: theme.type.buttonSecondary }}>
+            <Text
+              style={{
+                color: theme.colors.primaryDark,
+                fontFamily: "Inter_600SemiBold",
+                fontSize: theme.type.buttonSecondary,
+              }}
+            >
               У мене вже є улюбленець
             </Text>
           </Pressable>
