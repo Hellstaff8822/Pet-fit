@@ -210,13 +210,62 @@ const Quiz = () => {
           showsVerticalScrollIndicator={false}
         >
           <View
-            className="flex-1"
+            className="relative flex-1"
             style={{
               paddingHorizontal: compact ? 20 : 24,
               paddingTop: 14,
               paddingBottom: 22,
             }}
           >
+            {/* Decorative paw trail */}
+            <View
+              pointerEvents="none"
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={{
+                position: "absolute",
+                right: 4,
+                top: 350,
+                width: 64,
+                height: 100,
+                opacity: 0.18,
+                zIndex: -1,
+              }}
+            >
+              <PawPrint
+                size={22}
+                color={colors.bottomSage}
+                fill={colors.bottomSage}
+                style={{
+                  position: "absolute",
+                  right: 30,
+                  top: 0,
+                  transform: [{ rotate: "-25deg" }],
+                }}
+              />
+              <PawPrint
+                size={17}
+                color={colors.bottomSage}
+                fill={colors.bottomSage}
+                style={{
+                  position: "absolute",
+                  right: 5,
+                  top: 32,
+                  transform: [{ rotate: "18deg" }],
+                }}
+              />
+              <PawPrint
+                size={24}
+                color={colors.bottomSage}
+                fill={colors.bottomSage}
+                style={{
+                  position: "absolute",
+                  right: 28,
+                  top: 65,
+                  transform: [{ rotate: "-12deg" }],
+                }}
+              />
+            </View>
             <View className="mb-5 flex-row items-center justify-between">
               <View className="flex-row items-center gap-2">
                 <Text
@@ -258,9 +307,8 @@ const Quiz = () => {
                 </Text>
               </View>
             </View>
-
             <View
-              className="mb-6 flex-row gap-1.5"
+              className="mb-6 flex-row gap-2"
               accessibilityRole="progressbar"
               accessibilityLabel="Прогрес квізу"
               accessibilityValue={{
@@ -269,21 +317,29 @@ const Quiz = () => {
                 now: currentQuestionIndex + 1,
               }}
             >
-              {quizQuestions.map((question, index) => (
-                <View
-                  key={question.id}
-                  className="h-2 flex-1 overflow-hidden rounded-full"
-                  style={{ backgroundColor: colors.border }}
-                >
+              {quizQuestions.map((question, index) => {
+                const isCompleted = index < currentQuestionIndex;
+                const isCurrent = index === currentQuestionIndex;
+
+                return (
                   <View
-                    className="h-full rounded-full"
-                    style={{
-                      width: index <= currentQuestionIndex ? "100%" : "0%",
-                      backgroundColor: colors.primaryDark,
-                    }}
-                  />
-                </View>
-              ))}
+                    key={question.id}
+                    className="h-[5px] flex-1 overflow-hidden rounded-full"
+                    style={{ backgroundColor: colors.sand }}
+                  >
+                    <View
+                      className="h-full w-full rounded-full"
+                      style={{
+                        backgroundColor: isCurrent
+                          ? colors.primaryDark
+                          : isCompleted
+                            ? colors.primary
+                            : "transparent",
+                      }}
+                    />
+                  </View>
+                );
+              })}
             </View>
 
             <View className="mb-6">
@@ -487,13 +543,15 @@ const Quiz = () => {
                 }}
                 onPress={previousQuestion}
                 disabled={currentQuestionIndex === 0}
-                className="h-[56px] flex-1 flex-row items-center justify-center gap-2 rounded-full border-2"
+                className="h-[56px] flex-1 flex-row items-center justify-center gap-2 rounded-full border"
                 style={{
                   borderColor: colors.primary,
+                  borderWidth: 1.5,
+                  backgroundColor: "transparent",
                   opacity: currentQuestionIndex === 0 ? 0.4 : 1,
                 }}
               >
-                <ArrowLeft size={20} color={colors.primaryDark} />
+                <ArrowLeft size={18} color={colors.primaryDark} />
 
                 <Text
                   className="font-bodySemibold text-[14px]"
@@ -508,7 +566,7 @@ const Quiz = () => {
                 accessibilityState={{ disabled: !canContinue }}
                 onPress={handleContinue}
                 disabled={!canContinue}
-                className="h-[56px] flex-[1.4] flex-row items-center justify-center gap-3 rounded-full"
+                className="h-[56px] flex-[1.4] flex-row items-center justify-center gap-2 rounded-full"
                 style={{
                   backgroundColor: canContinue
                     ? colors.primaryDark
@@ -523,7 +581,7 @@ const Quiz = () => {
                   {isLastQuestion ? "Завершити" : "Далі"}
                 </Text>
 
-                <ArrowRight size={21} color={colors.white} />
+                <ArrowRight size={19} color={colors.white} />
               </Pressable>
             </View>
           </View>
