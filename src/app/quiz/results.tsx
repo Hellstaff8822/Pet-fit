@@ -1,3 +1,4 @@
+﻿
 import { useMemo } from "react";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,6 +9,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { PawPrint } from "lucide-react-native";
 
 import { animals } from "@/data/animals";
 import { mapQuizAnswers } from "@/application/mappers/map-quiz-answers";
@@ -17,6 +19,7 @@ import { useQuizSession } from "@/features/quiz/context/quiz-session-context";
 
 import { PetCard } from "@/components/PetCard";
 import { petImages } from "@/data/pet-images";
+import { theme } from "@/constants/theme";
 
 const speciesNames: Record<string, string> = {
   cat: "Кіт",
@@ -41,6 +44,8 @@ const petImagesBySpecies = {
   freshwater_fish: petImages.fish,
   budgerigar: petImages.parrot,
 } satisfies Record<(typeof animals)[number]["species"], ImageSourcePropType>;
+
+const colors = theme.colors;
 
 export default function QuizResultsScreen() {
   const insets = useSafeAreaInsets();
@@ -88,39 +93,98 @@ export default function QuizResultsScreen() {
 
   return (
     <View
-      className="flex-1 bg-cream"
-      style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
+      className="flex-1"
+      style={{
+        backgroundColor: colors.cream,
+        paddingTop: insets.top,
+        paddingBottom: insets.bottom,
+      }}
     >
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 32 }}
+        contentContainerStyle={{
+          paddingHorizontal: theme.layout.screenPadding,
+          paddingTop: 14,
+          paddingBottom: 40,
+        }}
         showsVerticalScrollIndicator={false}
       >
-        <Text className="mb-8 mt-6 font-bodyBold text-xl text-primaryDark">
-          petfit.
-        </Text>
+        <View
+          className="mb-8 flex-row items-center"
+          style={{ height: theme.layout.logoHeight }}
+        >
+          <Text
+            style={{
+              color: colors.primaryDark,
+              fontFamily: "Lora_600SemiBold",
+              fontSize: theme.type.logo,
+              lineHeight: theme.layout.logoLineHeight,
+            }}
+          >
+            PetFit
+          </Text>
 
-        <Text className="mb-2 font-bodyMedium text-sm text-primary">
-          ВІКТОРИНУ ЗАВЕРШЕНО
-        </Text>
+          <PawPrint
+            size={theme.layout.logoPawSize}
+            color={colors.paw}
+            fill={colors.paw}
+            style={{
+              marginLeft: theme.layout.logoPawGap,
+              transform: [
+                { translateY: theme.layout.logoPawTopOffset },
+                { rotate: theme.layout.logoPawRotation },
+              ],
+            }}
+          />
+        </View>
 
-        <Text className="mb-3 font-display text-[32px] leading-[40px] text-text">
-          {mainRecommendation
-            ? "Твій потенційний компаньйон"
-            : "Поки не знайшли відповідного компаньйона"}
-        </Text>
+        <View className="mb-7">
+          <View className="mb-3 flex-row items-center">
+            <View
+              className="mr-2 h-[3px] w-6 rounded-full"
+              style={{ backgroundColor: colors.primary }}
+            />
+            <Text
+              className="font-bodySemibold text-[11px] tracking-[1.5px]"
+              style={{ color: colors.primaryDark }}
+            >
+              ВІКТОРИНУ ЗАВЕРШЕНО
+            </Text>
+          </View>
 
-        <Text className="mb-8 font-body text-base leading-6 text-textSecondary">
-          {mainRecommendation
-            ? "Ми проаналізували твої відповіді та підібрали тварин, які можуть пасувати твоєму способу життя."
-            : "За твоїми відповідями ми не знайшли тварин, яких можемо впевнено рекомендувати. Спробуй змінити відповіді та пройти вікторину ще раз."}
-        </Text>
+          <Text
+            className="mb-3 font-display text-[32px] leading-[40px]"
+            style={{ color: colors.ink }}
+          >
+            {mainRecommendation
+              ? "Твій найкращий збіг"
+              : "Поки не знайшли відповідного компаньйона"}
+          </Text>
+
+          <Text
+            className="font-body text-[14px] leading-[22px]"
+            style={{ color: colors.body }}
+          >
+            {mainRecommendation
+              ? "Ось тварина, яка найбільше відповідає твоїм відповідям і ритму життя."
+              : "За твоїми відповідями ми не знайшли тварин, яких можемо впевнено рекомендувати. Спробуй змінити відповіді та пройти вікторину ще раз."}
+          </Text>
+        </View>
 
         {!result.success && (
-          <View className="rounded-2xl border border-border bg-surface p-5">
-            <Text className="font-bodyMedium text-base text-text">
+          <View
+            className="border-y py-5"
+            style={{ borderColor: colors.border }}
+          >
+            <Text
+              className="font-bodySemibold text-base"
+              style={{ color: colors.ink }}
+            >
               Не вдалося обробити відповіді
             </Text>
-            <Text className="mt-2 font-body text-sm leading-5 text-textSecondary">
+            <Text
+              className="mt-2 font-body text-sm leading-5"
+              style={{ color: colors.body }}
+            >
               Деякі відповіді мають некоректний формат. Спробуй пройти вікторину
               ще раз.
             </Text>
@@ -128,74 +192,71 @@ export default function QuizResultsScreen() {
         )}
 
         {mainRecommendation && (
-          <>
-            <PetCard
-              title={speciesNames[mainRecommendation.pet.species]}
-              subtitle={
-                mainRecommendation.status === "recommended"
-                  ? "Цей улюбленець добре відповідає твоїм відповідям."
-                  : "Є кілька моментів, які варто врахувати перед вибором."
-              }
-              imageSource={petImagesBySpecies[mainRecommendation.pet.species]}
-              compatibility={mainRecommendation.score ?? undefined}
-              statusLabel={statusLabels[mainRecommendation.status]}
-              variant="featured"
-            />
-
-            <View className="mt-4 rounded-3xl border border-border bg-surface p-6">
-              <Text className="mb-4 font-bodySemibold text-lg text-text">
-                Чому цей улюбленець?
-              </Text>
-
-              {Object.entries(mainRecommendation.explanations).map(
-                ([key, explanation]) => (
-                  <View
-                    key={key}
-                    className="mb-4 border-b border-border pb-4 last:mb-0 last:border-b-0 last:pb-0"
-                  >
-                    <View className="mb-1 flex-row items-center justify-between">
-                      <Text className="font-bodySemibold text-sm text-text">
-                        {explanation.label}
-                      </Text>
-
-                      <Text className="font-bodyMedium text-xs text-primary">
-                        {explanation.status === "full"
-                          ? "Підходить"
-                          : explanation.status === "partial"
-                            ? "Частково"
-                            : explanation.status === "insufficient"
-                              ? "Не підходить"
-                              : "Невідомо"}
-                      </Text>
-                    </View>
-
-                    <Text className="font-body text-sm leading-5 text-textSecondary">
-                      {explanation.message}
-                    </Text>
-                  </View>
-                ),
-              )}
-            </View>
-          </>
+          <PetCard
+            title={speciesNames[mainRecommendation.pet.species]}
+            subtitle={
+              mainRecommendation.status === "recommended"
+                ? "Можливо, це саме той друг, якого ти шукаєш."
+                : "Є кілька моментів, які варто врахувати перед вибором."
+            }
+            imageSource={petImagesBySpecies[mainRecommendation.pet.species]}
+            compatibility={mainRecommendation.score ?? undefined}
+            statusLabel={statusLabels[mainRecommendation.status]}
+            explanations={Object.entries(mainRecommendation.explanations).map(
+              ([id, explanation]) => ({
+                id,
+                ...explanation,
+              }),
+            )}
+            variant="featured"
+          />
         )}
 
-        {alternativeRecommendations.map((recommendation) => (
-          <View key={recommendation.pet.id} className="mb-4">
-            <PetCard
-              title={speciesNames[recommendation.pet.species]}
-              subtitle={statusLabels[recommendation.status]}
-              imageSource={petImagesBySpecies[recommendation.pet.species]}
-              compatibility={recommendation.score ?? undefined}
-            />
+        {alternativeRecommendations.length > 0 && (
+          <View className="mt-10">
+            <View className="mb-1 flex-row items-center justify-between">
+              <Text
+                className="font-display text-[25px] leading-8"
+                style={{ color: colors.ink }}
+              >
+                Інші можливі друзі
+              </Text>
+              <PawPrint
+                size={21}
+                color={colors.paw}
+                fill={colors.paw}
+                style={{ transform: [{ rotate: "-8deg" }] }}
+              />
+            </View>
+
+            <Text
+              className="mb-4 font-body text-sm leading-5"
+              style={{ color: colors.body }}
+            >
+              Ці тварини також можуть добре вписатися у твоє життя.
+            </Text>
+
+            {alternativeRecommendations.map((recommendation) => (
+              <PetCard
+                key={recommendation.pet.id}
+                title={speciesNames[recommendation.pet.species]}
+                subtitle={statusLabels[recommendation.status]}
+                imageSource={petImagesBySpecies[recommendation.pet.species]}
+                compatibility={recommendation.score ?? undefined}
+                variant="compact"
+              />
+            ))}
           </View>
-        ))}
-        <View className="mt-8">
+        )}
+
+        <View className="mt-10">
           <Pressable
             accessibilityRole="button"
             onPress={restartQuiz}
-            className="h-14 items-center justify-center rounded-2xl bg-primary"
+            className="h-14 flex-row items-center justify-center rounded-full"
+            style={{ backgroundColor: colors.primaryDark }}
           >
-            <Text className="font-bodySemibold text-base text-white">
+            <Text className="font-bodySemibold text-[15px] text-white">
               Пройти вікторину ще раз
             </Text>
           </Pressable>
@@ -205,7 +266,10 @@ export default function QuizResultsScreen() {
             onPress={() => router.replace("/")}
             className="mt-3 h-12 items-center justify-center"
           >
-            <Text className="font-bodySemibold text-base text-primaryDark">
+            <Text
+              className="font-bodySemibold text-sm"
+              style={{ color: colors.primaryDark }}
+            >
               На головну
             </Text>
           </Pressable>
@@ -214,3 +278,9 @@ export default function QuizResultsScreen() {
     </View>
   );
 }
+
+
+
+
+
+

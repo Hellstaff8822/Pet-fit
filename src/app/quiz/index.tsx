@@ -217,7 +217,6 @@ const Quiz = () => {
               paddingBottom: 22,
             }}
           >
-            {/* Decorative paw trail */}
             <View
               pointerEvents="none"
               accessibilityElementsHidden
@@ -592,3 +591,5 @@ const Quiz = () => {
 };
 
 export default Quiz;
+
+
