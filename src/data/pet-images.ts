@@ -14,4 +14,6 @@ export const petImages = {
   rabbit: require("../../assets/images/pets/rabbit.jpg"),
 
   home: require("../../assets/images/pets/home-pets.png"),
+
+  sadPets: require("../../assets/images/pets/sadPets.png"),
 } satisfies Record<string, ImageSourcePropType | ImageSourcePropType[]>;

@@ -1,25 +1,27 @@
-﻿
+﻿import { useRouter } from "expo-router";
+import { PawPrint } from "lucide-react-native";
 import { useMemo } from "react";
-import { useRouter } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
+  Image,
   ImageSourcePropType,
   Pressable,
   ScrollView,
   Text,
   View,
 } from "react-native";
-import { PawPrint } from "lucide-react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { animals } from "@/data/animals";
-import { mapQuizAnswers } from "@/application/mappers/map-quiz-answers";
 import { mapCompatibilityExplanations } from "@/application/mappers/map-compatibility-explanations";
+import { mapQuizAnswers } from "@/application/mappers/map-quiz-answers";
+import { animals } from "@/data/animals";
 import { matchPets } from "@/domain/matching/match-pets";
 import { useQuizSession } from "@/features/quiz/context/quiz-session-context";
 
 import { PetCard } from "@/components/PetCard";
-import { petImages } from "@/data/pet-images";
 import { theme } from "@/constants/theme";
+import { petImages } from "@/data/pet-images";
+
+const sadImage = petImages.sadPets;
 
 const speciesNames: Record<string, string> = {
   cat: "Кіт",
@@ -86,6 +88,12 @@ export default function QuizResultsScreen() {
     ? result.recommendations.slice(1)
     : [];
 
+  const hasRecommendations =
+    result.success && result.recommendations.length > 0;
+
+  const hasNoRecommendations =
+    result.success && result.recommendations.length === 0;
+
   const restartQuiz = () => {
     resetAnswers();
     router.replace("/quiz");
@@ -102,6 +110,7 @@ export default function QuizResultsScreen() {
     >
       <ScrollView
         contentContainerStyle={{
+          flexGrow: 1,
           paddingHorizontal: theme.layout.screenPadding,
           paddingTop: 14,
           paddingBottom: 40,
@@ -152,35 +161,39 @@ export default function QuizResultsScreen() {
           </View>
 
           <Text
-            className="mb-3 font-display text-[32px] leading-[40px]"
+            className="mb-3 font-display text-[30px] leading-[38px]"
             style={{ color: colors.ink }}
           >
-            {mainRecommendation
+            {hasRecommendations
               ? "Твій найкращий збіг"
-              : "Поки не знайшли відповідного компаньйона"}
+              : "Поки що без вдалого збігу"}
           </Text>
 
           <Text
             className="font-body text-[14px] leading-[22px]"
             style={{ color: colors.body }}
           >
-            {mainRecommendation
+            {hasRecommendations
               ? "Ось тварина, яка найбільше відповідає твоїм відповідям і ритму життя."
-              : "За твоїми відповідями ми не знайшли тварин, яких можемо впевнено рекомендувати. Спробуй змінити відповіді та пройти вікторину ще раз."}
+              : "Схоже, поки що серед наших варіантів немає тварини, яка добре підходить до твого способу життя. Спробуй змінити відповіді - можливо, знайдемо твого компаньйона."}
           </Text>
         </View>
 
         {!result.success && (
           <View
-            className="border-y py-5"
-            style={{ borderColor: colors.border }}
+            className="rounded-[24px] border p-5"
+            style={{
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+            }}
           >
             <Text
-              className="font-bodySemibold text-base"
+              className="font-display text-[22px]"
               style={{ color: colors.ink }}
             >
               Не вдалося обробити відповіді
             </Text>
+
             <Text
               className="mt-2 font-body text-sm leading-5"
               style={{ color: colors.body }}
@@ -249,7 +262,27 @@ export default function QuizResultsScreen() {
           </View>
         )}
 
-        <View className="mt-10">
+        {hasNoRecommendations && (
+          <View className="flex-1 items-center justify-center">
+            <Image
+              source={sadImage}
+              resizeMode="contain"
+              style={{
+                width: 400,
+                height: 210,
+              }}
+            />
+          </View>
+        )}
+
+        <View
+          className="mt-7"
+          style={
+            hasNoRecommendations
+              ? { marginTop: "auto", paddingTop: 28 }
+              : undefined
+          }
+        >
           <Pressable
             accessibilityRole="button"
             onPress={restartQuiz}
@@ -257,7 +290,9 @@ export default function QuizResultsScreen() {
             style={{ backgroundColor: colors.primaryDark }}
           >
             <Text className="font-bodySemibold text-[15px] text-white">
-              Пройти вікторину ще раз
+              {hasRecommendations
+                ? "Пройти вікторину ще раз"
+                : "Спробувати ще раз"}
             </Text>
           </Pressable>
 
@@ -278,9 +313,3 @@ export default function QuizResultsScreen() {
     </View>
   );
 }
-
-
-
-
-
-
