@@ -70,6 +70,10 @@ export const matchPets = (
     const status = getRecommendationStatus(
       combinedCriticalResult,
       compatibilityScore,
+      {
+        careTime: careTimeResult,
+        budget: budgetResult,
+      },
     );
 
     return {

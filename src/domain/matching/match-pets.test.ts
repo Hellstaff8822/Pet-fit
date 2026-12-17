@@ -259,7 +259,7 @@ describe("PetFit user scenarios", () => {
       {
         id: "freshwater-aquarium",
         score: 70,
-        status: "recommended",
+        status: "conditional",
       },
       {
         id: "syrian-hamster",
@@ -567,5 +567,44 @@ describe("matchPets additional requirements", () => {
     const result = matchPets([compatibleCat], input);
 
     expect(result[0].status).toBe("recommended");
+  });
+
+  it("should return conditional when budget is partial even with a high score", () => {
+    const input: MatchingInput = {
+      ...matchingInput,
+      monthlyBudget: {
+        status: "known",
+        value: { type: "custom", amount: 1500 },
+      },
+    };
+
+    const affordableCat: CatProfile = {
+      ...compatibleCat,
+      costs: {
+        ...compatibleCat.costs,
+        monthly: { min: 1000, max: 2000 },
+      },
+    };
+
+    const result = matchPets([affordableCat], input);
+
+    expect(result[0].score).toBe(85);
+    expect(result[0].criteria.budget).toBe("partial");
+    expect(result[0].status).toBe("conditional");
+  });
+
+  it("should return conditional when care time is partial even with a high score", () => {
+    const input: MatchingInput = {
+      ...matchingInput,
+      availableCareTime: {
+        status: "known",
+        value: { minMinutes: 30, maxMinutes: 60 },
+      },
+    };
+
+    const result = matchPets([compatibleCat], input);
+
+    expect(result[0].criteria.careTime).toBe("partial");
+    expect(result[0].status).toBe("conditional");
   });
 });
