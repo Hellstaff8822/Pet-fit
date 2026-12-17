@@ -27,8 +27,8 @@ const speciesNames: Record<string, string> = {
   cat: "Кіт",
   dog: "Собака",
   rabbit: "Кролик",
-  hamster: "Сирійський хом'як",
-  freshwater_fish: "Прісноводні акваріумні рибки",
+  hamster: "Хом'як",
+  freshwater_fish: "Рибки",
   budgerigar: "Хвилястий папуга",
 };
 
@@ -65,10 +65,7 @@ export default function QuizResultsScreen() {
     }
 
     const recommendations = matchPets(animals, mappingResult.input)
-      .filter(
-        (item) =>
-          item.status !== "excluded" && item.score !== null && item.score >= 50,
-      )
+      .filter((item) => item.status !== "excluded")
       .map((item) => ({
         ...item,
         explanations: mapCompatibilityExplanations(item.criteria),
@@ -90,6 +87,10 @@ export default function QuizResultsScreen() {
 
   const hasRecommendations =
     result.success && result.recommendations.length > 0;
+
+  const hasRecommendedMatch =
+    result.success &&
+    result.recommendations.some((item) => item.status === "recommended");
 
   const hasNoRecommendations =
     result.success && result.recommendations.length === 0;
@@ -164,18 +165,22 @@ export default function QuizResultsScreen() {
             className="mb-3 font-display text-[30px] leading-[38px]"
             style={{ color: colors.ink }}
           >
-            {hasRecommendations
+            {hasRecommendedMatch
               ? "Твій найкращий збіг"
-              : "Поки що без вдалого збігу"}
+              : hasRecommendations
+                ? "Можливі варіанти"
+                : "Поки що без вдалого збігу"}
           </Text>
 
           <Text
             className="font-body text-[14px] leading-[22px]"
             style={{ color: colors.body }}
           >
-            {hasRecommendations
+            {hasRecommendedMatch
               ? "Ось тварина, яка найбільше відповідає твоїм відповідям і ритму життя."
-              : "Схоже, поки що серед наших варіантів немає тварини, яка добре підходить до твого способу життя. Спробуй змінити відповіді - можливо, знайдемо твого компаньйона."}
+              : hasRecommendations
+                ? "Є тварини, які можуть тобі підійти, але перед вибором варто врахувати кілька важливих моментів."
+                : "Схоже, поки що серед наших варіантів немає тварини, яка добре підходить до твого способу життя. Спробуй змінити відповіді - можливо, знайдемо твого компаньйона."}
           </Text>
         </View>
 
@@ -246,7 +251,7 @@ export default function QuizResultsScreen() {
               className="mb-4 font-body text-sm leading-5"
               style={{ color: colors.body }}
             >
-              Ці тварини також можуть добре вписатися у твоє життя.
+              Ось інші варіанти, які варто розглянути.
             </Text>
 
             {alternativeRecommendations.map((recommendation) => (

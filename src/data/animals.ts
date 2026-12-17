@@ -1,9 +1,8 @@
-
 import type { PetProfile } from "@/domain/types/matching";
 
 export const animals: PetProfile[] = [
   {
-    id: "domestic-cat",
+    id: "cat",
     species: "cat",
 
     details: {
@@ -59,7 +58,7 @@ export const animals: PetProfile[] = [
   },
 
   {
-    id: "domestic-dog",
+    id: "dog",
     species: "dog",
 
     details: {
@@ -107,8 +106,8 @@ export const animals: PetProfile[] = [
         max: 9000,
       },
       monthly: {
-        min: 3500,
-        max: 5400,
+        min: 2000,
+        max: 4500,
       },
       emergencyReserve: {
         min: 10000,
@@ -118,7 +117,7 @@ export const animals: PetProfile[] = [
   },
 
   {
-    id: "domestic-rabbit",
+    id: "rabbit",
     species: "rabbit",
 
     details: {
@@ -152,7 +151,7 @@ export const animals: PetProfile[] = [
         {
           level: "required",
           description:
-            "Потрібна простора безпечна зона для вільного пересування площею близько 6 м²",
+            "Потрібна простора безпечна зона для вільного пересування площею близько 6 м² (орієнтир 3 × 2 м)",
         },
         {
           level: "required",
@@ -171,8 +170,8 @@ export const animals: PetProfile[] = [
         max: 6800,
       },
       monthly: {
-        min: 1500,
-        max: 3200,
+        min: 3000,
+        max: 5000,
       },
       emergencyReserve: {
         min: 5000,
@@ -182,14 +181,14 @@ export const animals: PetProfile[] = [
   },
 
   {
-    id: "syrian-hamster",
+    id: "hamster",
     species: "hamster",
 
     details: {
       nocturnalActivity: "high",
       enclosureSpace: {
         minSquareMeters: 0.5,
-        maxSquareMeters: 0.6,
+        maxSquareMeters: null,
       },
       burrowingNeeds: "high",
     },
@@ -236,8 +235,8 @@ export const animals: PetProfile[] = [
         max: 8000,
       },
       monthly: {
-        min: 250,
-        max: 600,
+        min: 500,
+        max: 1300,
       },
       emergencyReserve: {
         min: 2000,
@@ -247,13 +246,13 @@ export const animals: PetProfile[] = [
   },
 
   {
-    id: "freshwater-aquarium",
+    id: "fish",
     species: "freshwater_fish",
 
     details: {
       aquariumVolume: {
-        minLiters: 60,
-        maxLiters: 100,
+        minLiters: 80,
+        maxLiters: 80,
       },
       waterMaintenance: "moderate",
       equipmentNeeds: "high",
@@ -278,7 +277,7 @@ export const animals: PetProfile[] = [
         {
           level: "required",
           description:
-            "Потрібен акваріум відповідного об'єму для обраних видів риб",
+            "Потрібен прісноводний акваріум об'ємом близько 80 літрів для сумісних видів риб",
         },
         {
           level: "required",
@@ -371,8 +370,8 @@ export const animals: PetProfile[] = [
         max: 5000,
       },
       monthly: {
-        min: 250,
-        max: 650,
+        min: 450,
+        max: 1100,
       },
       emergencyReserve: {
         min: 3000,

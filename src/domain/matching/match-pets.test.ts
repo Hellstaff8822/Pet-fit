@@ -257,23 +257,23 @@ describe("PetFit user scenarios", () => {
       })),
     ).toEqual([
       {
-        id: "freshwater-aquarium",
+        id: "fish",
         score: 70,
         status: "conditional",
       },
       {
-        id: "syrian-hamster",
+        id: "hamster",
         score: 60,
         status: "conditional",
       },
       {
-        id: "domestic-cat",
+        id: "cat",
         score: 35,
         status: "conditional",
       },
       {
-        id: "domestic-rabbit",
-        score: 35,
+        id: "rabbit",
+        score: 20,
         status: "excluded",
       },
       {
@@ -282,7 +282,7 @@ describe("PetFit user scenarios", () => {
         status: "excluded",
       },
       {
-        id: "domestic-dog",
+        id: "dog",
         score: 0,
         status: "excluded",
       },
@@ -386,7 +386,7 @@ describe("PetFit user scenarios", () => {
         .filter(({ status }) => status === "excluded")
         .map(({ pet }) => pet.id),
     ).toEqual(
-      expect.arrayContaining(["domestic-dog", "domestic-rabbit", "budgerigar"]),
+      expect.arrayContaining(["dog", "rabbit", "budgerigar"]),
     );
   });
 
