@@ -1,43 +1,13 @@
 import { describe, it, expect } from "vitest";
 
 import {
-  isHousingCompatible,
   isDailyAbsenceCompatible,
-  checkCriticalRequirements,
   isCareTimeCompatible,
   isInteractionCompatible,
   isActivityCompatible,
   isBudgetCompatible,
   calculateCompatibilityScore,
 } from "./calculate-compatibility";
-
-describe("isHousingCompatible", () => {
-  it("returns compatible when user's housing is allowed", () => {
-    const result = isHousingCompatible(["apartment", "house"], {
-      status: "known",
-      value: "apartment",
-    });
-
-    expect(result).toBe("compatible");
-  });
-
-  it("returns incompatible when user's housing is not allowed", () => {
-    const result = isHousingCompatible(["house"], {
-      status: "known",
-      value: "apartment",
-    });
-
-    expect(result).toBe("incompatible");
-  });
-
-  it("returns unknown when user's housing is unknown", () => {
-    const result = isHousingCompatible(["apartment", "house"], {
-      status: "unknown",
-    });
-
-    expect(result).toBe("unknown");
-  });
-});
 
 describe("isDailyAbsenceCompatible", () => {
   it("returns compatible when user is away less than the pet's maximum", () => {
@@ -73,63 +43,6 @@ describe("isDailyAbsenceCompatible", () => {
     });
 
     expect(result).toBe("unknown");
-  });
-});
-
-describe("checkCriticalRequirements", () => {
-  it("returns compatible when all critical requirements are met", () => {
-    const result = checkCriticalRequirements(
-      ["apartment", "house"],
-      "away_most_of_day",
-      { status: "known", value: "apartment" },
-      { status: "known", value: "several_hours_daily" },
-    );
-
-    expect(result).toBe("compatible");
-  });
-
-  it("returns incompatible when housing requirement fails", () => {
-    const result = checkCriticalRequirements(
-      ["house"],
-      "away_most_of_day",
-      { status: "known", value: "apartment" },
-      { status: "known", value: "several_hours_daily" },
-    );
-
-    expect(result).toBe("incompatible");
-  });
-
-  it("returns incompatible when daily absence requirement fails", () => {
-    const result = checkCriticalRequirements(
-      ["apartment", "house"],
-      "several_hours_daily",
-      { status: "known", value: "apartment" },
-      { status: "known", value: "away_most_of_day" },
-    );
-
-    expect(result).toBe("incompatible");
-  });
-
-  it("returns unknown when one critical requirement is unknown", () => {
-    const result = checkCriticalRequirements(
-      ["apartment", "house"],
-      "away_most_of_day",
-      { status: "unknown" },
-      { status: "known", value: "several_hours_daily" },
-    );
-
-    expect(result).toBe("unknown");
-  });
-
-  it("returns incompatible when one requirement is unknown but another is incompatible", () => {
-    const result = checkCriticalRequirements(
-      ["house"],
-      "several_hours_daily",
-      { status: "unknown" },
-      { status: "known", value: "away_most_of_day" },
-    );
-
-    expect(result).toBe("incompatible");
   });
 });
 

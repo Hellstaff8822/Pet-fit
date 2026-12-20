@@ -1,6 +1,6 @@
 import type { MatchingInput, PetProfile } from "../types/matching";
 import {
-  checkCriticalRequirements,
+  isDailyAbsenceCompatible,
   isCareTimeCompatible,
   isInteractionCompatible,
   isActivityCompatible,
@@ -9,6 +9,7 @@ import {
   checkCompanionRequirement,
 } from "./calculate-compatibility";
 import { getRecommendationStatus } from "./recommendation";
+import type { ExclusionReason } from "./recommendation";
 import {
   rankRecommendations,
   type RankedRecommendation,
@@ -19,10 +20,8 @@ export const matchPets = (
   matchingInput: MatchingInput,
 ): RankedRecommendation[] => {
   const result = pets.map((pet): RankedRecommendation => {
-    const criticalResult = checkCriticalRequirements(
-      pet.requirements.housing,
+    const criticalResult = isDailyAbsenceCompatible(
       pet.requirements.maximumDailyAbsence,
-      matchingInput.housingType,
       matchingInput.dailyAbsence,
     );
 
@@ -37,6 +36,14 @@ export const matchPets = (
         : criticalResult === "unknown" || companionResult === "unknown"
           ? "unknown"
           : "compatible";
+
+    const exclusionReasons: ExclusionReason[] = [];
+    if (criticalResult === "incompatible") {
+      exclusionReasons.push("daily_absence");
+    }
+    if (companionResult === "incompatible") {
+      exclusionReasons.push("mandatory_companion");
+    }
 
     const careTimeResult = isCareTimeCompatible(
       pet.needs.dailyCareTime,
@@ -74,12 +81,21 @@ export const matchPets = (
         careTime: careTimeResult,
         budget: budgetResult,
       },
+      matchingInput.preparationReadiness.status === "known"
+        ? matchingInput.preparationReadiness.value
+        : "unknown",
     );
 
     return {
       pet,
       status,
       score: compatibilityScore.score,
+      criticalCompatibility: combinedCriticalResult,
+      preparationReadiness:
+        matchingInput.preparationReadiness.status === "known"
+          ? matchingInput.preparationReadiness.value
+          : "unknown",
+      exclusionReasons,
       criteria,
     };
   });

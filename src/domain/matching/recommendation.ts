@@ -1,7 +1,8 @@
-import type { CriterionResult } from "../types/matching";
+import type { CriterionResult, PreparationReadiness } from "../types/matching";
 import type { CompatibilityScore } from "./calculate-compatibility";
 
 export type RecommendationStatus = "recommended" | "conditional" | "excluded";
+export type ExclusionReason = "daily_absence" | "mandatory_companion";
 
 interface RecommendationCriteria {
   careTime: CriterionResult;
@@ -12,6 +13,7 @@ export const getRecommendationStatus = (
   criticalResult: "compatible" | "incompatible" | "unknown",
   compatibilityScore: CompatibilityScore,
   criteria: RecommendationCriteria,
+  preparationReadiness: PreparationReadiness | "unknown" = "unknown",
 ): RecommendationStatus => {
   if (criticalResult === "incompatible") {
     return "excluded";
@@ -29,6 +31,10 @@ export const getRecommendationStatus = (
   }
 
   if (criteria.careTime !== "full" || criteria.budget !== "full") {
+    return "conditional";
+  }
+
+  if (preparationReadiness !== "ready") {
     return "conditional";
   }
 

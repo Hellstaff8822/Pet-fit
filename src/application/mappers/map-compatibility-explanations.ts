@@ -7,10 +7,17 @@ export interface CriterionExplanation {
   message: string;
 }
 
+export interface RecommendationExplanationContext {
+  criticalCompatibility: "compatible" | "incompatible" | "unknown";
+  preparationReadiness: "ready" | "needs_guidance" | "unsure" | "not_ready" | "unknown";
+}
+
 export const mapCompatibilityExplanations = (
   criteria: RankedRecommendation["criteria"],
-): Record<keyof RankedRecommendation["criteria"], CriterionExplanation> => {
-  return {
+  context?: RecommendationExplanationContext,
+): Record<keyof RankedRecommendation["criteria"], CriterionExplanation> &
+  Partial<Record<"criticalCompatibility" | "preparationReadiness", CriterionExplanation>> => {
+  const explanations: Record<keyof RankedRecommendation["criteria"], CriterionExplanation> = {
     careTime: {
       label: "Час на догляд",
       status: criteria.careTime,
@@ -53,6 +60,42 @@ export const mapCompatibilityExplanations = (
         insufficient: "Рівень активності тварини не відповідає твоїм уподобанням",
         unknown: "Недостатньо інформації про бажаний рівень активності",
       }[criteria.activity],
+    },
+  };
+
+  if (!context) return explanations;
+
+  return {
+    ...explanations,
+    criticalCompatibility: {
+      label: "Критичні умови",
+      status:
+        context.criticalCompatibility === "compatible"
+          ? "full"
+          : context.criticalCompatibility === "unknown"
+            ? "unknown"
+            : "insufficient",
+      message: {
+        compatible: "Відомі критичні умови сумісні з твоїми обставинами",
+        unknown: "Недостатньо інформації про житло, відсутність або компаньйона",
+        incompatible: "Одна з критичних умов не сумісна з твоїми обставинами",
+      }[context.criticalCompatibility],
+    },
+    preparationReadiness: {
+      label: "Готовність до підготовки",
+      status:
+        context.preparationReadiness === "unknown"
+          ? "unknown"
+          : context.preparationReadiness === "ready"
+            ? "full"
+            : "partial",
+      message: {
+        ready: "Ти готовий(-а) підготуватися до появи тварини",
+        needs_guidance: "Перед рішенням варто отримати рекомендації з підготовки",
+        unsure: "Ти ще не впевнений(-а), чи готовий(-а) до підготовки",
+        not_ready: "Ти поки не готовий(-а) до підготовки",
+        unknown: "Недостатньо інформації про готовність до підготовки",
+      }[context.preparationReadiness],
     },
   };
 };

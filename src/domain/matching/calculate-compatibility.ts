@@ -1,6 +1,5 @@
 import type {
   Answer,
-  HousingType,
   DailyAbsence,
   PreferenceLevel,
   NeedLevel,
@@ -37,19 +36,6 @@ const RESULT_POINTS: Record<Exclude<CriterionResult, "unknown">, number> = {
   insufficient: 0,
 };
 
-export const isHousingCompatible = (
-  allowedHousing: HousingType[],
-  userHousing: Answer<HousingType>,
-): "compatible" | "incompatible" | "unknown" => {
-  if (userHousing.status === "unknown") {
-    return "unknown";
-  }
-
-  return allowedHousing.includes(userHousing.value)
-    ? "compatible"
-    : "incompatible";
-};
-
 export const isDailyAbsenceCompatible = (
   maximumDailyAbsence: DailyAbsence,
   userAbsence: Answer<DailyAbsence>,
@@ -68,30 +54,6 @@ export const isDailyAbsenceCompatible = (
   const maximumRank = absenceRank[maximumDailyAbsence];
 
   return userRank <= maximumRank ? "compatible" : "incompatible";
-};
-
-export const checkCriticalRequirements = (
-  allowedHousing: HousingType[],
-  maximumDailyAbsence: DailyAbsence,
-  userHousing: Answer<HousingType>,
-  userAbsence: Answer<DailyAbsence>,
-): "compatible" | "incompatible" | "unknown" => {
-  const housingResult = isHousingCompatible(allowedHousing, userHousing);
-
-  const absenceResult = isDailyAbsenceCompatible(
-    maximumDailyAbsence,
-    userAbsence,
-  );
-
-  if (housingResult === "incompatible" || absenceResult === "incompatible") {
-    return "incompatible";
-  }
-
-  if (housingResult === "unknown" || absenceResult === "unknown") {
-    return "unknown";
-  }
-
-  return "compatible";
 };
 
 export const checkCompanionRequirement = (

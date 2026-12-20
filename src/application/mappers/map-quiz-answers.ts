@@ -131,7 +131,10 @@ export function mapQuizAnswers(answers: QuizAnswers): MappingResult {
 
       switch (question.criterionId) {
         case "housingType":
-          if (rawAnswer.value === "apartment" || rawAnswer.value === "house") {
+          if (
+            rawAnswer.value === "apartment" ||
+            rawAnswer.value === "house"
+          ) {
             input.housingType = knownAnswer(rawAnswer.value);
           } else {
             addError(question.id, "INVALID_OPTION", "Невідомий тип житла.");

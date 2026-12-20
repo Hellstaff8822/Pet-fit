@@ -1,10 +1,20 @@
-import type { CriterionResult, PetProfile } from "../types/matching";
-import type { RecommendationStatus } from "./recommendation";
+import type {
+  CriterionResult,
+  PetProfile,
+  PreparationReadiness,
+} from "../types/matching";
+import type {
+  ExclusionReason,
+  RecommendationStatus,
+} from "./recommendation";
 
 export type RankedRecommendation = {
   pet: PetProfile;
   status: RecommendationStatus;
   score: number | null;
+  criticalCompatibility: "compatible" | "incompatible" | "unknown";
+  preparationReadiness: PreparationReadiness | "unknown";
+  exclusionReasons: ExclusionReason[];
   criteria: {
     careTime: CriterionResult;
     budget: CriterionResult;

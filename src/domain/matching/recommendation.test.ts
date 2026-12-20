@@ -27,8 +27,14 @@ describe("getRecommendationStatus", () => {
   });
 
   it("returns recommended when score, completeness, care time and budget meet requirements", () => {
+    expect(
+      getRecommendationStatus("compatible", fullScore, fullCriteria, "ready"),
+    ).toBe("recommended");
+  });
+
+  it("returns conditional when preparation readiness is omitted", () => {
     expect(getRecommendationStatus("compatible", fullScore, fullCriteria)).toBe(
-      "recommended",
+      "conditional",
     );
   });
 
@@ -68,6 +74,7 @@ describe("getRecommendationStatus", () => {
         "compatible",
         { ...fullScore, score: 70 },
         fullCriteria,
+        "ready",
       ),
     ).toBe("recommended");
   });
@@ -88,6 +95,7 @@ describe("getRecommendationStatus", () => {
         "compatible",
         { ...fullScore, completeness: 75 },
         fullCriteria,
+        "ready",
       ),
     ).toBe("recommended");
   });

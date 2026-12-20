@@ -340,7 +340,7 @@ it("should map unknown companion readiness answer", () => {
 it.each([
   ["apartment", "apartment"],
   ["house", "house"],
-] as const)("should map housing option: %s", (answer, expected) => {
+] as const)("should preserve housing context option: %s", (answer, expected) => {
   const answers = createValidAnswers();
   answers.housing = { type: "option", value: answer };
 
@@ -353,6 +353,19 @@ it.each([
       status: "known",
       value: expected,
     });
+  }
+});
+
+it("should preserve an unanswered housing context as unknown", () => {
+  const answers = createValidAnswers();
+  answers.housing = { type: "unknown" };
+
+  const result = mapQuizAnswers(answers);
+
+  expect(result.success).toBe(true);
+
+  if (result.success) {
+    expect(result.input.housingType).toEqual({ status: "unknown" });
   }
 });
 

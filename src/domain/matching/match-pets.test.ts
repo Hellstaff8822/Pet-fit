@@ -56,6 +56,7 @@ describe("matchPets", () => {
     expect(result[0].pet.id).toBe("cat-1");
     expect(result[0].status).toBe("recommended");
     expect(result[0].score).toBe(100);
+    expect(result[0].exclusionReasons).toEqual([]);
     expect(result[0].criteria).toEqual({
       careTime: "full",
       budget: "full",
@@ -81,34 +82,34 @@ describe("matchPets", () => {
     });
   });
 
-  it("should exclude a pet when housing is incompatible", () => {
-    const houseOnlyCat: CatProfile = {
-      ...compatibleCat,
-      requirements: {
-        housing: ["house"],
-        maximumDailyAbsence: "several_hours_daily",
-        companion: null,
-        environment: [],
-      },
-    };
+  it.each([
+    ["apartment", { status: "known", value: "apartment" }],
+    ["private house", { status: "known", value: "house" }],
+    ["unknown", { status: "unknown" }],
+  ] as const)(
+    "does not change any animal status or score for %s housing",
+    (_label, housingType) => {
+      const baseline = matchPets(animals, matchingInput).map(
+        ({ pet, status, score, criticalCompatibility }) => ({
+          id: pet.id,
+          status,
+          score,
+          criticalCompatibility,
+        }),
+      );
+      const result = matchPets(animals, {
+        ...matchingInput,
+        housingType,
+      }).map(({ pet, status, score, criticalCompatibility }) => ({
+        id: pet.id,
+        status,
+        score,
+        criticalCompatibility,
+      }));
 
-    const result = matchPets([houseOnlyCat], matchingInput);
-
-    expect(result[0].status).toBe("excluded");
-    expect(result[0].score).toBe(100);
-  });
-
-  it("should return conditional when housing is unknown", () => {
-    const input: MatchingInput = {
-      ...matchingInput,
-      housingType: { status: "unknown" },
-    };
-
-    const result = matchPets([compatibleCat], input);
-
-    expect(result[0].status).toBe("conditional");
-    expect(result[0].score).toBe(100);
-  });
+      expect(result).toEqual(baseline);
+    },
+  );
 
   it("should lower compatibility score when the budget is insufficient", () => {
     const input: MatchingInput = {
@@ -175,7 +176,7 @@ describe("matchPets", () => {
       id: "cat-4",
       requirements: {
         housing: ["house"],
-        maximumDailyAbsence: "several_hours_daily",
+        maximumDailyAbsence: "rarely_away",
         companion: null,
         environment: [],
       },
@@ -452,6 +453,7 @@ describe("matchPets additional requirements", () => {
     const result = matchPets([compatibleCat], input);
 
     expect(result[0].status).toBe("excluded");
+    expect(result[0].exclusionReasons).toEqual(["daily_absence"]);
   });
 
   it("should return conditional when daily absence is unknown", () => {
@@ -513,6 +515,33 @@ describe("matchPets additional requirements", () => {
     const result = matchPets([socialCat], input);
 
     expect(result[0].status).toBe("excluded");
+    expect(result[0].exclusionReasons).toEqual(["mandatory_companion"]);
+  });
+
+  it("stores both reasons when absence and mandatory companion are incompatible", () => {
+    const petRequiringCompanion: CatProfile = {
+      ...compatibleCat,
+      requirements: {
+        ...compatibleCat.requirements,
+        maximumDailyAbsence: "several_hours_daily",
+        companion: {
+          required: true,
+          description: "Needs another cat",
+        },
+      },
+    };
+
+    const result = matchPets([petRequiringCompanion], {
+      ...matchingInput,
+      dailyAbsence: { status: "known", value: "away_most_of_day" },
+      companionReadiness: { status: "known", value: "not_ready" },
+    });
+
+    expect(result[0].status).toBe("excluded");
+    expect(result[0].exclusionReasons).toEqual([
+      "daily_absence",
+      "mandatory_companion",
+    ]);
   });
 
   it("should return conditional when companion readiness is unsure", () => {
@@ -538,9 +567,10 @@ describe("matchPets additional requirements", () => {
     const result = matchPets([socialCat], input);
 
     expect(result[0].status).toBe("conditional");
+    expect(result[0].exclusionReasons).toEqual([]);
   });
 
-  it("should exclude a pet when one critical requirement is incompatible even if another is unknown", () => {
+  it("should exclude a pet when daily absence is incompatible", () => {
     const input: MatchingInput = {
       ...matchingInput,
       housingType: { status: "unknown" },
@@ -566,6 +596,62 @@ describe("matchPets additional requirements", () => {
 
     const result = matchPets([compatibleCat], input);
 
+    expect(result[0].status).toBe("recommended");
+  });
+
+  it("does not treat a recommended companion as mandatory", () => {
+    const petWithRecommendedCompanion: CatProfile = {
+      ...compatibleCat,
+      requirements: {
+        ...compatibleCat.requirements,
+        companion: { required: false, description: "A companion is recommended" },
+      },
+    };
+    const result = matchPets([petWithRecommendedCompanion], {
+      ...matchingInput,
+      companionReadiness: { status: "known", value: "not_ready" },
+    });
+
+    expect(result[0].criticalCompatibility).toBe("compatible");
+    expect(result[0].status).toBe("recommended");
+    expect(result[0].exclusionReasons).toEqual([]);
+  });
+
+  it.each([
+    ["ready", "recommended"],
+    ["needs_guidance", "conditional"],
+    ["unsure", "conditional"],
+    ["not_ready", "conditional"],
+  ] as const)(
+    "preparation readiness %s yields %s without changing score",
+    (readiness, status) => {
+      const result = matchPets([compatibleCat], {
+        ...matchingInput,
+        preparationReadiness: { status: "known", value: readiness },
+      });
+
+      expect(result[0].status).toBe(status);
+      expect(result[0].score).toBe(100);
+    },
+  );
+
+  it("treats unknown preparation readiness conservatively", () => {
+    const result = matchPets([compatibleCat], {
+      ...matchingInput,
+      preparationReadiness: { status: "unknown" },
+    });
+
+    expect(result[0].status).toBe("conditional");
+    expect(result[0].score).toBe(100);
+  });
+
+  it("keeps preference mismatches from independently blocking recommendation", () => {
+    const result = matchPets([compatibleCat], {
+      ...matchingInput,
+      desiredInteraction: { status: "known", value: "low" },
+    });
+
+    expect(result[0].score).toBe(90);
     expect(result[0].status).toBe("recommended");
   });
 

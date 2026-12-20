@@ -13,6 +13,9 @@ const createRecommendation = (
   pet: { id } as PetProfile,
   status,
   score,
+  criticalCompatibility: status === "excluded" ? "incompatible" : "compatible",
+  preparationReadiness: "ready",
+  exclusionReasons: status === "excluded" ? ["daily_absence"] : [],
   criteria: {
     careTime: "full",
     budget: "full",
