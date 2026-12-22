@@ -11,9 +11,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { groupRecommendations } from "@/application/mappers/group-recommendations";
 import { mapCompatibilityExplanations } from "@/application/mappers/map-compatibility-explanations";
-import { mapExclusionReasons } from "@/application/mappers/map-exclusion-reasons";
 import { mapQuizAnswers } from "@/application/mappers/map-quiz-answers";
 import { animals } from "@/data/animals";
 import { matchPets } from "@/domain/matching/match-pets";
@@ -37,6 +35,7 @@ const speciesNames: Record<string, string> = {
 const statusLabels = {
   recommended: "Рекомендовано",
   conditional: "Потребує уваги",
+  excluded: "Не рекомендується",
 };
 
 const petImagesBySpecies = {
@@ -62,15 +61,11 @@ export default function QuizResultsScreen() {
       return {
         success: false as const,
         recommendations: [],
-        excludedAnimals: [],
       };
     }
 
-    const groupedRecommendations = groupRecommendations(
-      matchPets(animals, mappingResult.input),
-    );
-
-    const recommendations = groupedRecommendations.primaryRecommendations
+    const recommendations = matchPets(animals, mappingResult.input)
+      .filter((item) => item.status !== "excluded")
       .map((item) => ({
         ...item,
         explanations: mapCompatibilityExplanations(item.criteria, {
@@ -79,17 +74,9 @@ export default function QuizResultsScreen() {
         }),
       }));
 
-    const excludedAnimals = groupedRecommendations.excludedRecommendations.map(
-      (item) => ({
-        ...item,
-        explanations: mapExclusionReasons(item.exclusionReasons),
-      }),
-    );
-
     return {
       success: true as const,
       recommendations,
-      excludedAnimals,
     };
   }, [answers]);
 
@@ -100,8 +87,6 @@ export default function QuizResultsScreen() {
   const alternativeRecommendations = result.success
     ? result.recommendations.slice(1)
     : [];
-
-  const excludedAnimals = result.success ? result.excludedAnimals : [];
 
   const hasRecommendations =
     result.success && result.recommendations.length > 0;
@@ -279,27 +264,6 @@ export default function QuizResultsScreen() {
                 subtitle={statusLabels[recommendation.status]}
                 imageSource={petImagesBySpecies[recommendation.pet.species]}
                 compatibility={recommendation.score ?? undefined}
-                variant="compact"
-              />
-            ))}
-          </View>
-        )}
-
-        {excludedAnimals.length > 0 && (
-          <View className="mt-10">
-            <Text
-              className="mb-4 font-display text-[25px] leading-8"
-              style={{ color: colors.ink }}
-            >
-              Не підходять за твоїми умовами
-            </Text>
-
-            {excludedAnimals.map((animal) => (
-              <PetCard
-                key={animal.pet.id}
-                title={speciesNames[animal.pet.species]}
-                subtitle={animal.explanations.join("\n")}
-                imageSource={petImagesBySpecies[animal.pet.species]}
                 variant="compact"
               />
             ))}
