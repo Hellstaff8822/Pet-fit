@@ -2,6 +2,7 @@ import type { ImageSourcePropType } from "react-native";
 
 export const petImages = {
   cat: require("../../assets/images/pets/cat.jpg"),
+  barsyk: require("../../assets/images/pets/barsyk.jpg"),
 
   dog: require("../../assets/images/pets/dog.jpg"),
 

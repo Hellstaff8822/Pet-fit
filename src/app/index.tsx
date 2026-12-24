@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowRight, PawPrint } from "lucide-react-native";
 
@@ -7,6 +7,7 @@ import { theme } from "../constants/theme";
 import { BenefitsRow } from "../components/home/BenefitsRow";
 import { HomeHero } from "../components/home/HomeHero";
 import { OrganicBlob } from "../components/home/HomeDecorations";
+import { MyPetCard } from "../components/home/MyPetCard";
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -104,42 +105,7 @@ export default function HomeScreen() {
             />
           </Pressable>
 
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="У мене вже є улюбленець"
-            onPress={() =>
-              Alert.alert(
-                "Незабаром",
-                "Можливість додати свого улюбленця з'явиться в майбутніх оновленнях.",
-              )
-            }
-            style={{
-              height: theme.layout.buttonHeight,
-              marginTop: theme.layout.buttonGap,
-              borderWidth: theme.layout.buttonBorderWidth,
-              borderColor: theme.colors.primaryDark,
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "center",
-              borderRadius: theme.layout.buttonHeight / 2,
-            }}
-          >
-            <PawPrint
-              size={theme.layout.secondaryPawSize}
-              color={theme.colors.primaryDark}
-              style={{ marginRight: theme.layout.secondaryPawGap }}
-            />
-
-            <Text
-              style={{
-                color: theme.colors.primaryDark,
-                fontFamily: "Inter_600SemiBold",
-                fontSize: theme.type.buttonSecondary,
-              }}
-            >
-              У мене вже є улюбленець
-            </Text>
-          </Pressable>
+          <MyPetCard onPress={() => router.push("/my-pet")} />
 
           <BenefitsRow />
         </View>
